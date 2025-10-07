@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automation Testing Platform</title>
+    <style>
+        html {
+    overflow-y: auto; /* Enables vertical scrollbar for the entire page */
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    height: 100vh; /* Keep full height, but now scrollable */
+    /* overflow: hidden; <- Remove or comment out this line */
+    overflow-y: auto; /* Add this for vertical scroll on body */
+    background: linear-gradient(135deg, #FFB6C1 0%, #E6E6FA 100%);
+}
+
+/* Optional: Custom scrollbar styling (for WebKit browsers) */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #E6E6FA;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #FF1493 0%, #C71585 100%);
+}
+       #sidebar {
+    width: 250px;
+    background: linear-gradient(135deg, #DDA0DD 0%, #FFB6C1 100%);
+    color: #000000; /* Changed from white to black */
+    font-weight: bold; /* Added bold */
+    padding: 20px 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: #000000; /* Changed from #FFFFFF to black */
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background-color 0.3s, border-left-color 0.3s;
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: bold; /* Added bold */
+}
+
+.app-name {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid #C71585;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    background: rgba(255, 182, 193, 0.3);
+    color: #000000; /* Changed from white to black */
+}
+
+.category-header {
+    padding: 0 20px;
+    margin: 10px 0 5px;
+    font-size: 14px;
+    text-transform: uppercase;
+    color: #000000; /* Changed from #FFFFFF to black */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    font-weight: bold; /* Added bold */
+}
+        .category-header:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .arrow {
+            font-size: 12px;
+            transition: transform 0.3s;
+            margin-left: 10px;
+        }
+        .category-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .category-content.collapsed {
+            max-height: 0;
+        }
+        #sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1;
+			display: block; /* Ensure vertical stacking */
+        }
+        #sidebar li {
+            margin: 0;
+			display: block; /* Ensure each li is block for vertical order */
+        }
+        #sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: #000000;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background-color 0.3s, border-left-color 0.3s;
+    background: rgba(255, 255, 255, 0.05);
+    font-weight: bold;
+    width: 100%; /* Full width for vertical alignment */
+    box-sizing: border-box;
+}
+
+.category-content {
+    max-height: 1000px;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    display: block; /* Ensure content is block for vertical flow */
+}
+
+.category-content ul {
+    display: block !important; /* Override any flex if present */
+}
+
+        #sidebar a:hover, #sidebar a.active {
+            background-color: #C71585;
+            border-left-color: #FF69B4;
+        }
+        .bottom-section {
+            border-top: 1px solid #C71585;
+            margin-top: auto;
+            background: rgba(255, 182, 193, 0.2);
+        }
+        .bottom-section .category-header {
+            margin-top: 20px;
+        }
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #E6E6FA 0%, #FFB6C1 100%);
+        }
+        .module {
+            display: none;
+            animation: fadeIn 0.5s;
+            background: rgba(239, 181, 181, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px;
+        }
+        .module.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FF69B4;
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .section-header h1 {
+            margin: 0;
+            color: #8A2BE2;
+        }
+        .card {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F1F1 100%);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(199, 21, 133, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #FF1493 0%, #C71585 100%);
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        input, select, textarea {
+            padding: 8px;
+            border: 1px solid #DDA0DD;
+            border-radius: 4px;
+            margin: 5px 0;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            background: rgba(255, 182, 193, 0.2);
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #FF69B4;
+            outline: none;
+            background: rgba(255, 182, 193, 0.4);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        th, td {
+            border: 1px solid #DDA0DD;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #E6E6FA;
+        }
+        .highlight {
+            background-color: #FFD700 !important;
+            border: 2px solid #FF69B4;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 105, 180, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0); }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #FFB6C1 0%, #E6E6FA 100%);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(199, 21, 133, 0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: scale(1.05);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(199, 21, 133, 0.1);
+            transition: box-shadow 0.3s;
+        }
+        .feature-card:hover {
+            box-shadow: 0 4px 20px rgba(255, 105, 180, 0.2);
+        }
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .quick-actions button {
+            flex: 1;
+            min-width: 150px;
+        }
+        .cheat-sheet {
+            background: linear-gradient(135deg, #E6E6FA 0%, #FFB6C1 100%);
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #FF69B4;
+            transition: background-color 0.3s;
+        }
+        .cheat-sheet:hover {
+            background: linear-gradient(135deg, #DDA0DD 0%, #FFB6C1 100%);
+        }
+        .copy-btn {
+            background: #FF69B4;
+            font-size: 12px;
+            padding: 4px 8px;
+            margin-left: 10px;
+        }
+        .copy-btn:hover {
+            background: #FF1493;
+        }
+        form label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #8A2BE2;
+        }
+        .error {
+            color: #FF1493;
+            font-size: 12px;
+        }
+        .success {
+            color: #00FF7F;
+            font-size: 12px;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 182, 193, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F8F1F1 100%);
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(255, 105, 180, 0.3);
+        }
+        .close {
+            color: #DDA0DD;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #8A2BE2;
+        }
+        nav ul {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            gap: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: #FF69B4;
+            padding: 10px;
+            transition: background-color 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background: #DDA0DD;
+            color: white;
+            border-radius: 4px;
+        }
+        .breadcrumb {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+            font-size: 12px;
+            background: rgba(230, 230, 250, 0.5);
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .breadcrumb a {
+            color: #FF69B4;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .breadcrumb a:hover {
+            color: #FF1493;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .pagination button {
+            min-width: 40px;
+        }
+        .filters {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            background: rgba(255, 182, 193, 0.3);
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .actions-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .actions-bar button {
+            background: #DDA0DD;
+        }
+        .actions-bar button.primary {
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+        }
+        .table-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .btn-edit {
+            background: #FF69B4;
+        }
+        .btn-delete {
+            background: #FF1493;
+        }
+        .status {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .status.pass { background: #00FF7F; color: white; }
+        .status.pending { background: #FF69B4; color: white; }
+        .status.fail { background: #FF1493; color: white; }
+        .upload-area {
+            border: 2px dashed #DDA0DD;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+            transition: border-color 0.3s;
+            background: rgba(230, 230, 250, 0.3);
+        }
+        .upload-area:hover {
+            border-color: #FF69B4;
+        }
+        .radio-group, .checkbox-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .radio-group input, .checkbox-group input {
+            width: auto;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .character-count {
+            text-align: right;
+            font-size: 12px;
+            color: #8A2BE2;
+        }
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: #DDA0DD;
+            color: #FFFFFF;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -60px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #E6E6FA;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+            transition: width 0.5s ease-in-out;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #FF69B4 0%, #DDA0DD 100%);
+            color: white;
+            border-radius: 4px;
+            z-index: 1001;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        .notification.error {
+            background: linear-gradient(135deg, #FF1493 0%, #C71585 100%);
+        }
+        body.dark {
+            background: linear-gradient(135deg, #9370DB 0%, #DDA0DD 100%);
+            color: white;
+        }
+        body.dark .card {
+            background: linear-gradient(135deg, #4B0082 0%, #8A2BE2 100%);
+            color: white;
+        }
+        body.dark input, body.dark select, body.dark textarea {
+            background: #DDA0DD;
+            color: white;
+            border-color: #FF69B4;
+        }
+		
+		  .locator-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+  }
+  .locator-card {
+    background: linear-gradient(135deg, #e0bbff, #ffcce0);
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  .locator-card h3 {
+    font-weight: bold;
+  }
+  code {
+    display: block;
+    background: #fff;
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+    font-family: monospace;
+    border-radius: 4px;
+  }
+  #sortable-list {
+    list-style: none;
+    padding: 0;
+  }
+  #sortable-list li {
+    background: #eee;
+    margin: 0.5rem 0;
+    padding: 0.5rem;
+    cursor: move;
+  }
+  .selectable-grid {
+    display: flex;
+    gap: 1rem;
+  }
+  .selectable-item {
+    padding: 1rem;
+    background: #ddd;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .selectable-item:hover {
+    background: #cfc;
+    font-weight: bold;
+  }
+    </style>
+</head>
+<body class="light">
+    <nav id="sidebar">
+        <div class="app-name">AT<br>Automation Testing Platform</div>
+        <div class="category-header" onclick="toggleCategory(this)">
+            <span>Core Modules</span>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="category-content">
+            <ul>
+                <li><a href="#" data-module="dashboard" class="active">🏠 Dashboard</a></li>
+                <li><a href="#" data-module="locator-tester">🔍 Locator Tester</a></li>
+                <li><a href="#" data-module="cheat-sheets">📚 Cheat Sheets</a></li>
+            </ul>
+        </div>
+        <div class="category-header" onclick="toggleCategory(this)">
+            <span>Test Modules</span>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="category-content">
+            <ul>
+                <li><a href="#" data-module="login">🔐 Login Module</a></li>
+                <li><a href="#" data-module="navigation">🧭 Navigation</a></li>
+                <li><a href="#" data-module="users-crud">👥 Users CRUD</a></li>
+                <li><a href="#" data-module="forms">📝 Forms</a></li>
+                <li><a href="#" data-module="dynamic-content">⚡ Dynamic Content</a></li>
+                <li><a href="#" data-module="data-tables">📊 Data Tables</a></li>
+                <li><a href="#" data-module="e-commerce">🛒 E-Commerce</a></li>
+                <li><a href="#" data-module="analytics">📈 Analytics</a></li>
+            </ul>
+        </div>
+        <div class="category-header" onclick="toggleCategory(this)">
+            <span>E2E Testing</span>
+            <span class="arrow">▼</span>
+        </div>
+        <div class="category-content">
+            <ul>
+                <li><a href="#" data-module="e2e-flows">🔄 E2E Flows</a></li>
+                <li><a href="#" data-module="test-runner">▶️ Test Runner</a></li>
+                <li><a href="#" data-module="test-reports">📋 Test Reports</a></li>
+            </ul>
+        </div>
+        <div class="bottom-section">
+            <div class="category-header" onclick="toggleCategory(this)">
+                <span>User</span>
+                <span class="arrow">▼</span>
+            </div>
+            <div class="category-content">
+                <ul>
+                    <li><a href="#" data-module="profile">👤 Profile</a></li>
+                    <li><a href="#" data-module="settings">⚙️ Settings</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <!-- Dashboard Module -->
+        <section id="dashboard" class="module active">
+            <div class="section-header">
+                <h1>Automation Testing Platform Dashboard</h1>
+                <p>Complete E2E testing environment with real-time functionality</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card tooltip">
+                    <h2>Total Test Modules</h2>
+                    <p>10</p>
+                    <span class="tooltiptext">Number of available test modules</span>
+                </div>
+                <div class="stat-card tooltip">
+                    <h2>Test Cases Run</h2>
+                    <p id="test-cases-run">0</p>
+                    <span class="tooltiptext">Total executed test cases</span>
+                </div>
+                <div class="stat-card tooltip">
+                    <h2>Pass Rate</h2>
+                    <p id="pass-rate">0%</p>
+                    <span class="tooltiptext">Percentage of passed tests</span>
+                </div>
+                <div class="stat-card tooltip">
+                    <h2>Active Session</h2>
+                    <p id="active-session">00:00</p>
+                    <span class="tooltiptext">Current session duration</span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Platform Features</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h4>🎯 Interactive Locator Testing</h4>
+                        <p>Real-time XPath and CSS selector validation with visual feedback</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>📦 10+ Test Modules</h4>
+                        <p>Login, Users, Settings, Forms, E-Commerce, Dynamic content, and more</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🔄 Complete E2E Flows</h4>
+                        <p>Pre-built test scenarios with assertions and validations</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>📚 Comprehensive Locators</h4>
+                        <p>All strategies: ID, Name, Class, CSS, XPath (basic to advanced)</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>✅ Real-Time Validation</h4>
+                        <p>Live validation for static and dynamic elements</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🎓 Industry Standards</h4>
+                        <p>SDET best practices and real-world examples</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Quick Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="navigateTo('locator-tester')">Test Locators</button>
+                    <button onclick="navigateTo('test-runner')">Run E2E Tests</button>
+                    <button onclick="navigateTo('cheat-sheets')">View Cheat Sheets</button>
+                    <button onclick="generateMockData()">Generate Mock Data</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Test Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Locator Tester Module -->
+        <section id="locator-tester" class="module">
+            <div class="section-header">
+                <h1>🔍 Interactive Locator Tester</h1>
+                <p>Test and validate XPath and CSS selectors with real-time highlighting</p>
+            </div>
+            <div class="card">
+                <h3>Selector Tester</h3>
+                <form id="selector-form">
+                    <label>Selector Type:
+                        <select id="selector-type">
+                            <option value="xpath">XPath</option>
+                            <option value="css">CSS Selector</option>
+                            <option value="id">By ID</option>
+                            <option value="name">By Name</option>
+                            <option value="class">By Class</option>
+                        </select>
+                    </label>
+                    <label>Enter Selector:
+                        <input type="text" id="selector-input" placeholder="e.g., //button[@id='loginBtn'] or #loginBtn" onkeyup="debouncedTestSelector()">
+                    </label>
+                    <div class="quick-actions">
+                        <button type="button" onclick="testSelector()">Test Selector</button>
+                        <button type="button" onclick="clearHighlights()">Clear Highlights</button>
+                        <button type="button" onclick="loadExample()">Load Example</button>
+                        <button type="button" onclick="copySelector()">Copy Selector</button>
+                    </div>
+                    <p id="selector-results">Results: No test run yet</p>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Example Selectors</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h4>Login Button Examples</h4>
+                        <p>//button[@id='loginBtn']</p>
+                        <p>#loginBtn</p>
+                        <p>button[data-testid='login-btn']</p>
+                        <button onclick="testExample('//button[@id=\'loginBtn\']', 'xpath')">Test XPath</button>
+                    </div>
+					
+					<!-- Locator Tester Module -->
+<section id="locator-tester" class="module">
+    <div class="section-header">
+        <h1>🔍 Interactive Locator Tester</h1>
+        <p>Test and validate XPath and CSS selectors with real-time highlighting</p>
+    </div>
+    <div class="card">
+        <h3>Selector Tester</h3>
+        <form id="selector-form">
+            <!-- Existing form content... -->
+        </form>
+    </div>
+    <div class="card">
+        <h3>Example Selectors</h3>
+        <div class="features-grid">
+            <!-- Existing example cards... -->
+        </div>
+    </div>
+
+    <!-- NEW: Insert the Locator Explanation Section Here -->
+    <section id="locator-cards" style="padding: 2rem; background: #f9f9f9;">
+      <h2 style="text-align:center;">Locator Types Explained</h2>
+      <div class="locator-grid">
+        <!-- Card: ID Locator -->
+        <div class="locator-card">
+          <h3>ID Locator</h3>
+          <p>Targets elements using their unique ID attribute. Fast and reliable.</p>
+          <code>document.getElementById("submitBtn")</code>
+        </div>
+
+        <!-- Card: Class Locator -->
+        <div class="locator-card">
+          <h3>Class Locator</h3>
+          <p>Used when multiple elements share the same styling or behavior.</p>
+          <code>document.getElementsByClassName("menu-item")</code>
+        </div>
+
+        <!-- Card: XPath Locator -->
+        <div class="locator-card">
+          <h3>XPath Locator</h3>
+          <p>Powerful for navigating complex DOM trees. Supports relative and absolute paths.</p>
+          <code>document.evaluate("//div[@class='header']", document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue</code>
+        </div>
+
+        <!-- Card: CSS Selector -->
+        <div class="locator-card">
+          <h3>CSS Selector</h3>
+          <p>Flexible and widely used for styling and scripting.</p>
+          <code>document.querySelector(".card > .title")</code>
+        </div>
+      </div>
+
+      <!-- Sortable Example -->
+      <div style="margin-top:2rem;">
+        <h3>Sortable Demo</h3>
+        <ul id="sortable-list">
+          <li>Item A</li>
+          <li>Item B</li>
+          <li>Item C</li>
+        </ul>
+      </div>
+
+      <!-- Selectable Example -->
+      <div style="margin-top:2rem;">
+        <h3>Selectable Demo</h3>
+        <div class="selectable-grid">
+          <div class="selectable-item">Option 1</div>
+          <div class="selectable-item">Option 2</div>
+          <div class="selectable-item">Option 3</div>
+        </div>
+      </div>
+    </section>
+    <!-- END NEW SECTION -->
+
+</section> <!-- Closing tag for locator-tester -->
+					
+                    <div class="feature-card">
+                        <h4>Input Field Examples</h4>
+                        <p>//input[@name='username']</p>
+                        <p>input[name='username']</p>
+                        <button onclick="testExample('input[name=\'username\']', 'css')">Test CSS</button>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Table Cell Examples</h4>
+                        <p>//tr[@data-user-id='101']/td[2]</p>
+                        <p>tr[data-user-id='101'] .col-name</p>
+                        <button onclick="testExample('//tr[@data-user-id=\'101\']/td[2]', 'xpath')">Test XPath</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cheat Sheets Module -->
+        <section id="cheat-sheets" class="module">
+            <div class="section-header">
+                <h1>📚 Complete Locator Cheat Sheets</h1>
+                <p>Comprehensive reference for all locator strategies with copy-paste examples</p>
+            </div>
+            <div class="card">
+                <h3>Search Cheat Sheets</h3>
+                <input type="text" id="cheat-search" placeholder="Search cheat sheets..." oninput="filterCheats()">
+            </div>
+            <div class="card">
+                <h3>XPath Strategies</h3>
+                <div id="xpath-cheats">
+                    <div class="cheat-sheet">
+                        <h4>By ID XPath</h4>
+                        <p>//button[@id='loginBtn']</p>
+                        <p>//*[@id='username']</p>
+                        <p>//div[@id='mainContent']</p>
+                        <button class="copy-btn" onclick="copyToClipboard('//button[@id=\'loginBtn\']')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>By Class (Robust) XPath</h4>
+                        <p>//*[contains(concat(' ', normalize-space(@class), ' '), ' card ')]</p>
+                        <p>//div[contains(@class, 'btn-primary')]</p>
+                        <button class="copy-btn" onclick="copyToClipboard('//*[contains(concat(\' \', normalize-space(@class), \' \'), \' card \')]')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>By Text XPath</h4>
+                        <p>//button[text()='Login']</p>
+                        <p>//p[contains(text(), 'Welcome')]</p>
+                        <p>//span[normalize-space()='Submit']</p>
+                        <p>//*[text()='Exact Match']</p>
+                        <button class="copy-btn" onclick="copyToClipboard('//button[text()=\'Login\']')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Attribute Contains XPath</h4>
+                        <p>//input[contains(@name, 'user')]</p>
+                        <p>//div[contains(@data-testid, 'card')]</p>
+                        <p>//a[contains(@href, 'login')]</p>
+                        <button class="copy-btn" onclick="copyToClipboard('//input[contains(@name, \'user\')]')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Axes (Parent/Child/Sibling) XPath</h4>
+                        <p>//input[@id='username']/parent::form</p>
+                        <p>//label[text()='Email']/following-sibling::input</p>
+                        <p>//div[@id='parent']/child::button</p>
+                        <p>//h3/preceding-sibling::div[1]</p>
+                        <button class="copy-btn" onclick="copyToClipboard('//input[@id=\'username\']/parent::form')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Position & Index XPath</h4>
+                        <p>(//button[@class='btn'])[1]</p>
+                        <p>(//tr[@data-user])[last()]</p>
+                        <p>//li[position()=2]</p>
+                        <p>(//div[@class='card'])[3]</p>
+                        <button class="copy-btn" onclick="copyToClipboard('(//button[@class=\'btn\'])[1]')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>CSS Strategies</h3>
+                <div id="css-cheats">
+                    <div class="cheat-sheet">
+                        <h4>ID & Class CSS</h4>
+                        <p>#loginBtn</p>
+                        <p>.card</p>
+                        <p>button.primary</p>
+                        <p>.nav-link.active</p>
+                        <button class="copy-btn" onclick="copyToClipboard('#loginBtn')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Attribute Selectors CSS</h4>
+                        <p>[data-testid='login-btn']</p>
+                        <p>input[name='username']</p>
+                        <p>button[type='submit']</p>
+                        <p>a[href='/dashboard']</p>
+                        <button class="copy-btn" onclick="copyToClipboard('[data-testid=\'login-btn\']')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Descendant & Child CSS</h4>
+                        <p>form #username</p>
+                        <p>ul > li</p>
+                        <p>.card .btn</p>
+                        <p>nav > ul > li > a</p>
+                        <button class="copy-btn" onclick="copyToClipboard('form #username')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Nth-child & Pseudo CSS</h4>
+                        <p>tr:nth-child(2)</p>
+                        <p>li:first-child</p>
+                        <p>td:nth-of-type(3)</p>
+                        <p>li:last-child</p>
+                        <button class="copy-btn" onclick="copyToClipboard('tr:nth-child(2)')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Attribute Contains CSS</h4>
+                        <p>[href*='login']</p>
+                        <p>[class*='btn']</p>
+                        <p>[data-testid^='user']</p>
+                        <p>[class$='active']</p>
+                        <button class="copy-btn" onclick="copyToClipboard('[href*=\'login\']')">Copy</button>
+                    </div>
+                    <div class="cheat-sheet">
+                        <h4>Negation CSS</h4>
+                        <p>div:not(.active)</p>
+                        <p>input:not([disabled])</p>
+                        <p>button:not(.primary)</p>
+                        <p>li:not(:first-child)</p>
+                        <button class="copy-btn" onclick="copyToClipboard('div:not(.active)')">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login Module -->
+        <section id="login" class="module">
+            <div class="section-header">
+                <h1>🔐 Login Module Testing</h1>
+                <p>Complete login functionality with validation, error handling, and session management</p>
+            </div>
+            <div class="card">
+                <h3>Login Form (Live Test Area)</h3>
+                <form id="login-form">
+                    <label>Username * 
+                        <input type="text" id="username" name="username" required onblur="validateField('username')">
+                    </label>
+                    <div id="username-error" class="error"></div>
+                    <label>Password * 
+                        <input type="password" id="password" name="password" required onblur="validateField('password')">
+                    </label>
+                    <div id="password-error" class="error"></div>
+                    <label><input type="checkbox" id="remember-me" name="rememberMe"> Remember me</label>
+                    <button type="submit" id="loginBtn">Login</button>
+                    <a href="#" id="forgot-password" onclick="showForgotPassword()">Forgot Password?</a>
+                </form>
+                <div id="login-result"></div>
+            </div>
+            <div class="card">
+                <h3>All Locator Strategies</h3>
+                <h4>Username Input</h4>
+                <ul>
+                    <li>ID: By.id("username")</li>
+                    <li>NAME: By.name("username")</li>
+                    <li>CSS: #username, input[name='username'], [data-testid='username-input'], .form-control:nth-of-type(1)</li>
+                    <li>XPath: //input[@id='username'], //input[@name='username'], //input[@data-testid='username-input'], //form[@id='loginForm']//input[1], //label[text()='Username *']/following-sibling::input</li>
+                </ul>
+                <h4>Login Button</h4>
+                <ul>
+                    <li>ID: By.id("loginBtn")</li>
+                    <li>CSS: #loginBtn, button[data-testid='login-btn'], button.primary, button[type='submit']</li>
+                    <li>XPath: //button[@id='loginBtn'], //button[@data-testid='login-btn'], //button[text()='Login'], //button[@type='submit'], //form[@id='loginForm']//button[@class='primary']</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="validLoginTest()">Valid Login Test</button>
+                    <button onclick="invalidLoginTest()">Invalid Login Test</button>
+                    <button onclick="emptyFieldsTest()">Empty Fields Test</button>
+                    <button onclick="clearLoginForm()">Clear Form</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Module -->
+        <section id="navigation" class="module">
+            <div class="section-header">
+                <h1>🧭 Navigation Module Testing</h1>
+                <p>Test navigation menus, breadcrumbs, and routing</p>
+            </div>
+            <div class="card">
+                <h3>Main Navigation (Live Test Area)</h3>
+                <nav>
+                    <ul>
+                        <li><a href="#" id="navDashboard" class="nav-link active" data-nav="dashboard" onclick="navigateTo('dashboard')">📊 Dashboard</a></li>
+                        <li><a href="#" id="navUsers" class="nav-link" data-nav="users" onclick="navigateTo('users-crud')">👥 Users</a></li>
+                        <li><a href="#" id="navSettings" class="nav-link" data-nav="settings" onclick="navigateTo('settings')">⚙️ Settings</a></li>
+                        <li><a href="#" id="navReports" class="nav-link" data-nav="reports" onclick="navigateTo('test-reports')">📋 Reports</a></li>
+                    </ul>
+                </nav>
+                <button id="logout-btn" onclick="logout()">Logout</button>
+            </div>
+            <div class="card">
+                <h3>Breadcrumbs</h3>
+                <div class="breadcrumb" id="breadcrumbs">
+                    <a href="#" onclick="navigateTo('dashboard')">Home</a> › <a href="#" onclick="navigateTo('e2e-flows')">Modules</a> › <span class="breadcrumb-current" id="breadcrumb-current">Navigation</span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Navigation Locators</h3>
+                <h4>Dashboard Link</h4>
+                <ul>
+                    <li>By.id("navDashboard")</li>
+                    <li>#navDashboard, [data-testid='nav-dashboard'], nav a[href='#dashboard']</li>
+                    <li>//a[@id='navDashboard'], //a[contains(text(), 'Dashboard')]</li>
+                </ul>
+                <h4>Active Nav Item</h4>
+                <ul>
+                    <li>.nav-link.active</li>
+                    <li>a.nav-link[class*='active']</li>
+                    <li>//a[contains(@class, 'active')]</li>
+                </ul>
+                <h4>Breadcrumb Current</h4>
+                <ul>
+                    <li>.breadcrumb-current</li>
+                    <li>[data-testid='breadcrumbs'] span.breadcrumb-current</li>
+                    <li>//div[@id='breadcrumbs']//span[@class='breadcrumb-current']</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testAllNavLinks()">Test All Nav Links</button>
+                    <button onclick="testActiveState()">Test Active State</button>
+                    <button onclick="testBreadcrumbs()">Test Breadcrumbs</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Users CRUD Module -->
+        <section id="users-crud" class="module">
+            <div class="section-header">
+                <h1>👥 Users CRUD Module Testing</h1>
+                <p>Complete user management with Create, Read, Update, Delete operations</p>
+            </div>
+            <div class="card">
+                <h3>Users Management Interface (Live)</h3>
+                <div class="actions-bar">
+                    <button class="primary" onclick="showAddUserModal()">➕ Add User</button>
+                    <button onclick="refreshUsers()">🔄 Refresh</button>
+                    <button onclick="exportUsers()">📥 Export</button>
+                </div>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Role:</label>
+                        <select id="role-filter" onchange="filterUsers()">
+                            <option>All Roles</option>
+                            <option>Admin</option>
+                            <option>User</option>
+                            <option>Manager</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="status-filter" onchange="filterUsers()">
+                            <option>All Status</option>
+                            <option>Active</option>
+                            <option>Pending</option>
+                            <option>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Search:</label>
+                        <input type="text" id="searchUser" placeholder="Search by name or email..." oninput="debouncedFilterUsers()">
+                    </div>
+                </div>
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name <button class="tooltip" onclick="sortTable('name')" title="Click to sort">⇅</button></th>
+                            <th>Email <button class="tooltip" onclick="sortTable('email')" title="Click to sort">⇅</button></th>
+                            <th>Role <button class="tooltip" onclick="sortTable('role')" title="Click to sort">⇅</button></th>
+                            <th>Status <button class="tooltip" onclick="sortTable('status')" title="Click to sort">⇅</button></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+                <div class="pagination">
+                    <button onclick="prevPage()" id="prev-btn" disabled>‹ Previous</button>
+                    <span id="page-info">Page 1 of 1</span>
+                    <button onclick="nextPage()" id="next-btn" disabled>Next ›</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Users Table Locators</h3>
+                <h4>Search Input</h4>
+                <ul>
+                    <li>By.id("searchUser")</li>
+                    <li>input[data-testid='search-user'], .input-search</li>
+                    <li>//input[@placeholder='Search by name or email...']</li>
+                </ul>
+                <h4>Specific User Row</h4>
+                <ul>
+                    <li>tr[data-user-id='101']</li>
+                    <li>[data-testid='user-row-101']</li>
+                    <li>//tr[@data-user-id='101']</li>
+                </ul>
+                <h4>User Name in Row</h4>
+                <ul>
+                    <li>tr[data-user-id='101'] .col-name</li>
+                    <li>//tr[@data-user-id='101']/td[2]</li>
+                    <li>//tr[@data-user-id='101']//td[@class='col-name']</li>
+                </ul>
+                <h4>Edit Button for User</h4>
+                <ul>
+                    <li>button.btn-edit[data-user-id='101']</li>
+                    <li>tr[data-user-id='101'] .btn-edit</li>
+                    <li>//button[@data-user-id='101' and contains(@class,'edit')]</li>
+                </ul>
+                <h4>All Active Users</h4>
+                <ul>
+                    <li>tr:has(.status.pass)</li>
+                    <li>//tr[.//span[contains(@class,'pass')]]</li>
+                </ul>
+                <h4>Table Headers</h4>
+                <ul>
+                    <li>#usersTable thead th</li>
+                    <li>table[data-testid='users-table'] th</li>
+                    <li>//table[@id='usersTable']//th</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="runFullCRUDTest()">Run Full CRUD Test</button>
+                    <button onclick="testSearch()">Test Search</button>
+                    <button onclick="testFilters()">Test Filters</button>
+                    <button onclick="testSorting()">Test Sorting</button>
+                    <button onclick="testPagination()">Test Pagination</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forms Module -->
+        <section id="forms" class="module">
+            <div class="section-header">
+                <h1>📝 Forms Module Testing</h1>
+                <p>Comprehensive form validation with all input types</p>
+            </div>
+            <div class="card">
+                <h3>Complete Registration Form (Live)</h3>
+                <form id="registration-form">
+                    <h4>User Registration</h4>
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>First Name * <input type="text" id="firstName" required onblur="validateField('firstName')"></label>
+                            <span class="error" id="firstName-error">Required</span>
+                        </div>
+                        <div class="filter-group">
+                            <label>Last Name * <input type="text" id="lastName" required onblur="validateField('lastName')"></label>
+                        </div>
+                    </div>
+                    <label>Email * <input type="email" id="regEmail" required onblur="validateEmail()"></label>
+                    <span class="error" id="email-error">Valid email required</span>
+                    <label>Phone <input type="tel" id="phone" pattern="[0-9]{10}" onblur="validatePhone()"></label>
+                    <label>Date of Birth <input type="date" id="dob" max="2005-01-01"></label>
+                    <label>Country * 
+                        <select id="country" required onchange="validateCountry()">
+                            <option value="">Select Country</option>
+                            <option>United States</option>
+                            <option>United Kingdom</option>
+                            <option>Canada</option>
+                            <option>Australia</option>
+                        </select>
+                    </label>
+                    <label>Gender 
+                        <div class="radio-group">
+                            <label><input type="radio" name="gender" value="Male"> Male</label>
+                            <label><input type="radio" name="gender" value="Female"> Female</label>
+                            <label><input type="radio" name="gender" value="Other"> Other</label>
+                        </div>
+                    </label>
+                    <label><input type="checkbox" id="terms" required onchange="validateTerms()"> I agree to terms and conditions *</label>
+                    <label><input type="checkbox" id="newsletter"> Subscribe to newsletter</label>
+                    <label>Comments <textarea id="comments" maxlength="500" oninput="updateCharCount()"></textarea></label>
+                    <p class="character-count" id="char-count">0 / 500 characters</p>
+                    <div class="quick-actions">
+                        <button type="submit">Submit</button>
+                        <button type="reset" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testFormValidation()">Test Validation</button>
+                    <button onclick="fillForm()">Fill Form</button>
+                    <button onclick="submitForm()">Submit Form</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Content Module -->
+        <section id="dynamic-content" class="module">
+            <div class="section-header">
+                <h1>⚡ Dynamic Content Module Testing</h1>
+                <p>Test dynamic elements like AJAX loads, timers, and animations</p>
+            </div>
+            <div class="card">
+                <h3>Dynamic Elements (Live)</h3>
+                <button onclick="loadDynamicContent()" class="tooltip" title="Loads content with delay">Load Dynamic Content</button>
+                <div id="dynamic-area">
+                    <!-- Dynamic content will be inserted here -->
+                </div>
+                <button onclick="simulateAnimation()">Simulate Animation</button>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testDynamicLoad()">Test Dynamic Load</button>
+                    <button onclick="testWaits()">Test Waits</button>
+                    <button onclick="testAnimation()">Test Animation</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Tables Module -->
+        <section id="data-tables" class="module">
+            <div class="section-header">
+                <h1>📊 Data Tables Module Testing</h1>
+                <p>Test sortable tables, pagination, and row interactions</p>
+            </div>
+            <div class="card">
+                <h3>Sample Data Table (Live)</h3>
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortDataTable('name')">Name</th>
+                            <th onclick="sortDataTable('value')">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-tbody">
+                        <tr><td>Row 1</td><td>Value 1</td></tr>
+                        <tr><td>Row 2</td><td>Value 2</td></tr>
+                        <tr><td>Row 3</td><td>Value 3</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testTableSort()">Test Sorting</button>
+                    <button onclick="testRowSelect()">Test Row Select</button>
+                    <button onclick="addTableRow()">Add Row</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- E-Commerce Module -->
+        <section id="e-commerce" class="module">
+            <div class="section-header">
+                <h1>🛒 E-Commerce Module Testing</h1>
+                <p>Test shopping cart, checkout, and product interactions</p>
+            </div>
+            <div class="card">
+                <h3>Shopping Cart (Live)</h3>
+                <div id="products">
+                    <div class="product tooltip">Product 1 ($10) <button onclick="addToCart('Product 1', 10)">Add to Cart</button><span class="tooltiptext">Click to add</span></div>
+                    <div class="product tooltip">Product 2 ($20) <button onclick="addToCart('Product 2', 20)">Add to Cart</button><span class="tooltiptext">Click to add</span></div>
+                    <div class="product tooltip">Product 3 ($15) <button onclick="addToCart('Product 3', 15)">Add to Cart</button><span class="tooltiptext">Click to add</span></div>
+                </div>
+                <div id="cart">Cart: Empty | Total: $0</div>
+                <button onclick="checkout()" id="checkout-btn" disabled>Checkout</button>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testAddToCart()">Test Add to Cart</button>
+                    <button onclick="testCheckout()">Test Checkout</button>
+                    <button onclick="clearCart()">Clear Cart</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Module -->
+        <section id="analytics" class="module">
+            <div class="section-header">
+                <h1>📈 Analytics Module Testing</h1>
+                <p>Test charts, graphs, and data visualization</p>
+            </div>
+            <div class="card">
+                <h3>Analytics Dashboard (Live)</h3>
+                <canvas id="analytics-chart" width="400" height="200"></canvas>
+                <div class="quick-actions">
+                    <button onclick="updateChartData()">Update Data</button>
+                    <button onclick="toggleChartType()">Toggle Type</button>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="testChartData()">Test Chart Data</button>
+                    <button onclick="testFilters()">Test Filters</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- E2E Flows Module -->
+        <section id="e2e-flows" class="module">
+            <div class="section-header">
+                <h1>🔄 E2E Flows</h1>
+                <p>Pre-built test scenarios with assertions and validations</p>
+            </div>
+            <div class="card">
+                <h3>Available Flows</h3>
+                <ul>
+                    <li><button onclick="runLoginFlow()">Login Flow</button></li>
+                    <li><button onclick="runCRUDFlow()">Users CRUD Flow</button></li>
+                    <li><button onclick="runCheckoutFlow()">E-Commerce Checkout Flow</button></li>
+                    <li><button onclick="runFullE2ETest()">Full Platform Test</button></li>
+                </ul>
+                <div id="flow-progress" style="display:none;">
+                    <p>Running flow...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="flow-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Runner Module -->
+        <section id="test-runner" class="module">
+            <div class="section-header">
+                <h1>▶️ Test Runner</h1>
+                <p>Execute and monitor test runs in real-time</p>
+            </div>
+            <div class="card">
+                <h3>Run Tests</h3>
+                <button onclick="runAllTests()">Run All Tests</button>
+                <div id="test-output">Test output will appear here...</div>
+                <div id="runner-progress" style="display:none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="runner-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Test Reports Module -->
+        <section id="test-reports" class="module">
+            <div class="section-header">
+                <h1>📋 Test Reports</h1>
+                <p>View detailed reports and logs</p>
+            </div>
+            <div class="card">
+                <h3>Recent Reports</h3>
+                <table id="reports-table">
+                    <thead><tr><th>Date</th><th>Status</th><th>Details</th><th>Actions</th></tr></thead>
+                    <tbody id="reports-tbody">
+                        <tr><td>2025-10-07</td><td class="status pass">Pass</td><td>5/5 tests passed</td><td><button onclick="viewReport(1)">View</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Profile Module -->
+        <section id="profile" class="module">
+            <div class="section-header">
+                <h1>👤 Profile Module Testing</h1>
+                <p>User profile management with avatar upload and editing</p>
+            </div>
+            <div class="card">
+                <h3>Profile Display (Live)</h3>
+                <div class="upload-area" onclick="document.getElementById('avatar-file').click()">
+                    <img id="avatar" src="https://via.placeholder.com/150?text=Avatar" alt="User Avatar" width="150" height="150">
+                    <br><button>Change Avatar</button>
+                    <input type="file" id="avatar-file" style="display:none;" accept="image/*" onchange="uploadAvatar(event)">
+                </div>
+                <h3 id="profileName">John Doe</h3>
+                <p id="profileEmail">john.doe@example.com</p>
+                <p id="profileRole">Senior SDET</p>
+                <p id="profileBio">20+ years experience in automation testing</p>
+                <div class="quick-actions">
+                    <button onclick="editProfile()">✏️ Edit Profile</button>
+                    <button onclick="viewActivity()">📊 View Activity</button>
+                </div>
+                <form id="edit-profile-form" style="display:none;">
+                    <label>Full Name: <input type="text" id="editName" value="John Doe" required></label>
+                    <label>Email: <input type="email" id="editEmail" value="john.doe@example.com" required></label>
+                    <label>Role: <input type="text" id="editRole" value="Senior SDET"></label>
+                    <label>Bio: <textarea id="editBio">20+ years experience in automation testing</textarea></label>
+                    <div class="quick-actions">
+                        <button type="submit">💾 Save Changes</button>
+                        <button type="button" onclick="cancelEdit()">❌ Cancel</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Profile Locators</h3>
+                <h4>Profile Elements</h4>
+                <ul>
+                    <li>By.id("profileName")</li>
+                    <li>[data-testid='profile-name'], //h3[@id='profileName']</li>
+                    <li>#profileModule h3</li>
+                </ul>
+                <h4>Avatar</h4>
+                <ul>
+                    <li>By.id("avatar")</li>
+                    <li>img[data-testid='avatar-img'], img[alt='User Avatar']</li>
+                    <li>//img[@id='avatar']</li>
+                </ul>
+                <h4>Edit Form Fields</h4>
+                <ul>
+                    <li>By.id("editName")</li>
+                    <li>input[data-testid='edit-name'], //input[@id='editName']</li>
+                    <li>#profileEditForm input[type='text']</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="fullProfileTest()">Full Profile Test</button>
+                    <button onclick="testEditMode()">Test Edit Mode</button>
+                    <button onclick="testSaveProfile()">Test Save</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Module -->
+        <section id="settings" class="module">
+            <div class="section-header">
+                <h1>⚙️ Settings Module Testing</h1>
+                <p>Configuration management with validation and persistence</p>
+            </div>
+            <div class="card">
+                <h3>Settings Interface (Live)</h3>
+                <form id="settings-form">
+                    <h4>Notification Preferences</h4>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="emailNotif" name="emailNotif" onchange="updatePreview()"> 📧 Email Notifications</label>
+                        <label><input type="checkbox" id="smsNotif" name="smsNotif" onchange="updatePreview()"> 💬 SMS Notifications</label>
+                        <label><input type="checkbox" id="pushNotif" name="pushNotif" onchange="updatePreview()"> 🔔 Push Notifications</label>
+                    </div>
+                    <div id="notification-preview">Preview: No notifications selected</div>
+                    <h4>Display Settings</h4>
+                    <div class="filter-group">
+                        <label>Theme:
+                            <select id="themeSelect" onchange="applyTheme()">
+                                <option value="light">☀️ Light</option>
+                                <option value="dark">🌙 Dark</option>
+                                <option value="auto">🔄 Auto</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <label>Language:
+                            <select id="languageSelect">
+                                <option>🇺🇸 English</option>
+                                <option>🇪🇸 Spanish</option>
+                                <option>🇫🇷 French</option>
+                                <option>🇩🇪 German</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="filter-group">
+                        <label>Timezone:
+                            <select id="timezoneSelect">
+                                <option>UTC</option>
+                                <option>EST</option>
+                                <option>PST</option>
+                                <option>IST</option>
+                            </select>
+                        </label>
+                    </div>
+                    <h4>Privacy Settings</h4>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="publicProfile" name="publicProfile"> 👁️ Public Profile</label>
+                        <label><input type="checkbox" id="showEmail" name="showEmail"> ✉️ Show Email</label>
+                    </div>
+                    <div class="quick-actions">
+                        <button type="submit" id="btnSaveSettings">💾 Save Settings</button>
+                        <button type="button" onclick="cancelSettings()">❌ Cancel</button>
+                        <button type="button" onclick="resetSettings()">🔄 Reset to Default</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Settings Locators</h3>
+                <h4>Checkboxes</h4>
+                <ul>
+                    <li>By.id("emailNotif")</li>
+                    <li>input[data-testid='email-notif'], input[name='emailNotif'][type='checkbox']</li>
+                    <li>//label[contains(., 'Email')]/input</li>
+                </ul>
+                <h4>Dropdowns</h4>
+                <ul>
+                    <li>By.id("themeSelect")</li>
+                    <li>select[data-testid='theme-select']</li>
+                    <li>//select[@id='themeSelect']</li>
+                </ul>
+                <h4>Save Button</h4>
+                <ul>
+                    <li>By.id("btnSaveSettings")</li>
+                    <li>button.success, [data-testid='save-settings']</li>
+                    <li>//button[contains(text(), 'Save')]</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Test Actions</h3>
+                <div class="quick-actions">
+                    <button onclick="fullSettingsTest()">Full Settings Test</button>
+                    <button onclick="testToggles()">Test Toggles</button>
+                    <button onclick="testSave()">Test Save</button>
+                    <button onclick="testReset()">Test Reset</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="add-user-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-user-modal')">&times;</span>
+            <h3>Add New User</h3>
+            <form id="add-user-form">
+                <label>Name: <input type="text" id="new-name" required></label>
+                <label>Email: <input type="email" id="new-email" required></label>
+                <label>Role: 
+                    <select id="new-role">
+                        <option>User</option>
+                        <option>Admin</option>
+                        <option>Manager</option>
+                    </select>
+                </label>
+                <label>Status: 
+                    <select id="new-status">
+                        <option>Active</option>
+                        <option>Pending</option>
+                        <option>Inactive</option>
+                    </select>
+                </label>
+                <button type="submit">Add User</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="forgot-password-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('forgot-password-modal')">&times;</span>
+            <h3>Forgot Password</h3>
+            <p>Enter your email to reset password.</p>
+            <input type="email" id="reset-email" placeholder="Email">
+            <button onclick="sendResetEmail()">Send Reset Link</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Global variables
+        let totalTests = 0;
+        let passedTests = 0;
+        let users = [
+            {id: 101, name: 'John Doe', email: 'john@example.com', role: 'Admin', status: 'Active'},
+            {id: 102, name: 'Jane Smith', email: 'jane@example.com', role: 'User', status: 'Pending'},
+            {id: 103, name: 'Bob Johnson', email: 'bob@example.com', role: 'Manager', status: 'Inactive'}
+        ];
+        let currentPage = 1;
+        const usersPerPage = 5;
+        let filteredUsers = [...users];
+        let cart = [];
+        let cartTotal = 0;
+        let sessionTime = 0;
+        let debounceTimer;
+
+        let analyticsChart;
+        let currentChartType = 'line';
+
+        // Navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('#sidebar a[data-module]');
+            const modules = document.querySelectorAll('.module');
+
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const moduleId = this.getAttribute('data-module');
+                    modules.forEach(m => m.classList.remove('active'));
+                    document.getElementById(moduleId).classList.add('active');
+                    links.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    updateBreadcrumb(moduleId);
+                });
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case '1': navigateTo('dashboard'); break;
+                        case '2': navigateTo('locator-tester'); break;
+                        case '3': navigateTo('cheat-sheets'); break;
+                        case 'l': validLoginTest(); break;
+                        case 'r': runAllTests(); break;
+                    }
+                }
+            });
+
+            // Session timer
+            setInterval(() => {
+                sessionTime++;
+                const mins = Math.floor(sessionTime / 60).toString().padStart(2, '0');
+                const secs = (sessionTime % 60).toString().padStart(2, '0');
+                document.getElementById('active-session').textContent = `${mins}:${secs}`;
+            }, 1000);
+
+            // Initial renders
+            renderUsers();
+            initAnalyticsChart();
+            renderReports();
+        });
+
+        function navigateTo(moduleId) {
+            document.querySelector(`a[data-module="${moduleId}"]`).click();
+        }
+
+        function updateBreadcrumb(moduleId) {
+            const current = document.getElementById('breadcrumb-current');
+            if (current) {
+                const titles = {
+                    'login': 'Login',
+                    'navigation': 'Navigation',
+                    'users-crud': 'Users CRUD',
+                    'settings': 'Settings',
+                    'profile': 'Profile',
+                    'forms': 'Forms',
+                    // Add more as needed
+                };
+                current.textContent = titles[moduleId] || moduleId;
+            }
+        }
+
+        // Debounce utility
+        function debounce(func, delay) {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(func, delay);
+        }
+
+        // Notifications
+        function showNotification(message, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = `notification ${type}`;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // Modals
+        function showModal(id) {
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // Progress updates
+        function updateProgress(current, total, elementId = 'progress-fill') {
+            const percentage = (current / total) * 100;
+            document.getElementById(elementId).style.width = `${percentage}%`;
+        }
+
+        // Stats update
+        function updateStats(runs, passes) {
+            totalTests += runs;
+            passedTests += passes;
+            document.getElementById('test-cases-run').textContent = totalTests;
+            const rate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
+            document.getElementById('pass-rate').textContent = `${rate}%`;
+            updateProgress(passedTests, totalTests);
+            showNotification(`Test updated: ${passes}/${runs} passed`);
+        }
+
+        // Category Toggle Function
+        function toggleCategory(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('.arrow');
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                arrow.textContent = '▼';
+            } else {
+                content.classList.add('collapsed');
+                arrow.textContent = '►';
+            }
+        }
+
+        // Locator Tester Functions
+        function debouncedTestSelector() {
+            debounce(testSelector, 300);
+        }
+
+        function testSelector() {
+            const type = document.getElementById('selector-type').value;
+            const selector = document.getElementById('selector-input').value.trim();
+            if (!selector) return;
+            let elements, count = 0;
+            try {
+                if (type === 'xpath') {
+                    const result = document.evaluate(selector, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+                    count = result.snapshotLength;
+                    for (let i = 0; i < count; i++) {
+                        result.snapshotItem(i).classList.add('highlight');
+                    }
+                } else if (type === 'css') {
+                    elements = document.querySelectorAll(selector);
+                    count = elements.length;
+                    elements.forEach(el => el.classList.add('highlight'));
+                } else if (type === 'id') {
+                    const el = document.getElementById(selector);
+                    if (el) {
+                        el.classList.add('highlight');
+                        count = 1;
+                    }
+                } else if (type === 'name') {
+                    elements = document.getElementsByName(selector);
+                    count = elements.length;
+                    Array.from(elements).forEach(el => el.classList.add('highlight'));
+                } else if (type === 'class') {
+                    elements = document.getElementsByClassName(selector);
+                    count = elements.length;
+                    Array.from(elements).forEach(el => el.classList.add('highlight'));
+                }
+                document.getElementById('selector-results').innerHTML = `<span class="success">Found ${count} elements highlighted!</span>`;
+                updateStats(1, count > 0 ? 1 : 0);
+            } catch (error) {
+                document.getElementById('selector-results').innerHTML = `<span class="error">Error: ${error.message}</span>`;
+                updateStats(1, 0);
+            }
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.highlight').forEach(el => el.classList.remove('highlight'));
+            document.getElementById('selector-results').textContent = 'Results: Highlights cleared.';
+        }
+
+        function loadExample() {
+            const type = document.getElementById('selector-type').value;
+            const examples = {
+                xpath: '//button[contains(text(), "Login")]',
+                css: 'button[type="submit"]',
+                id: 'username',
+                name: 'username',
+                class: 'nav-link'
+            };
+            document.getElementById('selector-input').value = examples[type] || '//button';
+            testSelector();
+        }
+
+        function copySelector() {
+            const selector = document.getElementById('selector-input').value;
+            if (selector) {
+                navigator.clipboard.writeText(selector).then(() => {
+                    document.getElementById('selector-results').innerHTML = '<span class="success">Selector copied to clipboard.</span>';
+                });
+            }
+        }
+
+        function testExample(sel, type) {
+            document.getElementById('selector-type').value = type;
+            document.getElementById('selector-input').value = sel;
+            testSelector();
+        }
+		
+		
+		
+		
+		// NEW: Sortable & Selectable Logic (inside DOMContentLoaded)
+document.addEventListener('DOMContentLoaded', function() {
+    // Sortable logic (basic)
+    const sortableList = document.getElementById("sortable-list");
+    let draggedItem = null;
+
+    if (sortableList) {  // Safety check
+        sortableList.addEventListener("dragstart", (e) => {
+            draggedItem = e.target;
+            e.target.style.opacity = 0.5;
+        });
+
+        sortableList.addEventListener("dragend", (e) => {
+            e.target.style.opacity = "";
+            draggedItem = null;
+        });
+
+        sortableList.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            const target = e.target;
+            if (target.tagName === "LI" && target !== draggedItem) {
+                sortableList.insertBefore(draggedItem, target.nextSibling);
+            }
+        });
+    }
+
+    // Selectable logic
+    document.querySelectorAll(".selectable-item").forEach(item => {
+        item.addEventListener("click", () => {
+            item.classList.toggle("selected");
+        });
+    });
+});
+
+
+
+        // Cheat Sheets
+        function filterCheats() {
+            const query = document.getElementById('cheat-search').value.toLowerCase();
+            document.querySelectorAll('#xpath-cheats .cheat-sheet, #css-cheats .cheat-sheet').forEach(sheet => {
+                const text = sheet.textContent.toLowerCase();
+                sheet.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Copied to clipboard!');
+            });
+        }
+
+        // Login Module
+        function validateField(fieldId) {
+            const field = document.getElementById(fieldId);
+            const error = document.getElementById(`${fieldId}-error`);
+            if (!field.value.trim()) {
+                error.textContent = 'This field is required';
+                field.style.borderColor = 'red';
+            } else {
+                error.textContent = '';
+                field.style.borderColor = '#ddd';
+            }
+        }
+
+        function validateEmail() {
+            const email = document.getElementById('regEmail').value;
+            const error = document.getElementById('email-error');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                error.textContent = 'Valid email required';
+            } else {
+                error.textContent = '';
+            }
+        }
+
+        function validatePhone() {
+            const phone = document.getElementById('phone').value;
+            if (phone && !/^\d{10}$/.test(phone)) {
+                showNotification('Phone must be 10 digits', 'error');
+            }
+        }
+
+        function validateCountry() {
+            const country = document.getElementById('country').value;
+            if (!country) {
+                showNotification('Please select a country', 'error');
+            }
+        }
+
+        function validateTerms() {
+            const terms = document.getElementById('terms').checked;
+            if (!terms) {
+                showNotification('Must agree to terms', 'error');
+            }
+        }
+
+        function updateCharCount() {
+            const count = document.getElementById('comments').value.length;
+            document.getElementById('char-count').textContent = `${count} / 500 characters`;
+            if (count > 400) {
+                document.getElementById('char-count').style.color = 'red';
+            } else {
+                document.getElementById('char-count').style.color = '#7f8c8d';
+            }
+        }
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('loginBtn');
+            btn.classList.add('loading');
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                if (username === 'admin' && password === 'password') {
+                    document.getElementById('login-result').innerHTML = '<p class="success">Login successful! Welcome, Admin.</p>';
+                    showNotification('Logged in successfully');
+                    updateStats(1, 1);
+                } else {
+                    document.getElementById('login-result').innerHTML = '<p class="error">Invalid credentials. Try admin/password.</p>';
+                    showNotification('Login failed', 'error');
+                    updateStats(1, 0);
+                }
+            }, 1000);
+        });
+
+        function validLoginTest() {
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'password';
+            validateField('username');
+            validateField('password');
+            document.getElementById('login-form').dispatchEvent(new Event('submit'));
+        }
+
+        function invalidLoginTest() {
+            document.getElementById('username').value = 'wrong';
+            document.getElementById('password').value = 'wrong';
+            document.getElementById('login-form').dispatchEvent(new Event('submit'));
+        }
+
+        function emptyFieldsTest() {
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            validateField('username');
+            validateField('password');
+            showNotification('Empty fields test: Errors shown');
+            updateStats(1, 0);
+        }
+
+        function clearLoginForm() {
+            document.getElementById('login-form').reset();
+            document.getElementById('login-result').innerHTML = '';
+            showNotification('Form cleared');
+        }
+
+        function showForgotPassword() {
+            showModal('forgot-password-modal');
+        }
+
+        function sendResetEmail() {
+            const email = document.getElementById('reset-email').value;
+            if (email) {
+                showNotification(`Reset link sent to ${email}`);
+                closeModal('forgot-password-modal');
+            } else {
+                showNotification('Please enter email', 'error');
+            }
+        }
+
+        // Navigation Module
+        document.querySelectorAll('[data-nav]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                showNotification(`Navigated to ${this.textContent.trim()}`);
+            });
+        });
+
+        function testAllNavLinks() {
+            let passed = 0;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.click(); // Simulate click
+                passed++;
+            });
+            showNotification(`${passed} nav links tested successfully`);
+            updateStats(passed, passed);
+        }
+
+        function testActiveState() {
+            const active = document.querySelector('.nav-link.active');
+            if (active) {
+                active.classList.add('highlight');
+                setTimeout(() => active.classList.remove('highlight'), 1000);
+                showNotification('Active state verified');
+                updateStats(1, 1);
+            } else {
+                showNotification('No active nav item found', 'error');
+                updateStats(1, 0);
+            }
+        }
+
+        function testBreadcrumbs() {
+            const current = document.getElementById('breadcrumb-current');
+            if (current) {
+                current.classList.add('highlight');
+                setTimeout(() => current.classList.remove('highlight'), 1000);
+                showNotification('Breadcrumbs verified');
+                updateStats(1, 1);
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure?')) {
+                showNotification('Logged out');
+                navigateTo('login');
+            }
+        }
+
+        // Users CRUD
+        function renderUsers(filtered = filteredUsers) {
+            const tbody = document.getElementById('users-tbody');
+            tbody.innerHTML = '';
+            const start = (currentPage - 1) * usersPerPage;
+            const end = start + usersPerPage;
+            const pageUsers = filtered.slice(start, end);
+
+            pageUsers.forEach(user => {
+                const row = document.createElement('tr');
+                row.setAttribute('data-user-id', user.id);
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td class="col-name">${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td><span class="status ${user.status.toLowerCase()}">${user.status}</span></td>
+                    <td class="table-actions">
+                        <button class="btn-edit tooltip" onclick="editUser(${user.id})" title="Edit user">Edit</button>
+                        <button class="btn-delete tooltip" onclick="deleteUser(${user.id})" title="Delete user">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            const totalPages = Math.ceil(filtered.length / usersPerPage);
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages;
+        }
+
+        function filterUsers() {
+            const role = document.getElementById('role-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const search = document.getElementById('searchUser').value.toLowerCase();
+            filteredUsers = users.filter(user => {
+                return (!role || user.role === role) &&
+                       (!status || user.status === status) &&
+                       (user.name.toLowerCase().includes(search) || user.email.toLowerCase().includes(search));
+            });
+            currentPage = 1;
+            renderUsers();
+        }
+
+        function debouncedFilterUsers() {
+            debounce(filterUsers, 300);
+        }
+
+        function showAddUserModal() {
+            document.getElementById('add-user-form').reset();
+            showModal('add-user-modal');
+        }
+
+        document.getElementById('add-user-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-name').value;
+            const email = document.getElementById('new-email').value;
+            const role = document.getElementById('new-role').value;
+            const status = document.getElementById('new-status').value;
+            if (name && email) {
+                const newUser = {id: Date.now(), name, email, role, status};
+                users.push(newUser);
+                filterUsers();
+                closeModal('add-user-modal');
+                showNotification('User added successfully');
+                updateStats(1, 1);
+            }
+        });
+
+        function editUser(id) {
+            const user = users.find(u => u.id === id);
+            if (user) {
+                const newName = prompt('Edit name:', user.name);
+                const newEmail = prompt('Edit email:', user.email);
+                if (newName !== null) user.name = newName;
+                if (newEmail !== null) user.email = newEmail;
+                filterUsers();
+                showNotification('User updated');
+                updateStats(1, 1);
+            }
+        }
+
+        function deleteUser(id) {
+            if (confirm('Delete this user?')) {
+                users = users.filter(u => u.id !== id);
+                filterUsers();
+                showNotification('User deleted');
+                updateStats(1, 1);
+            }
+        }
+
+        function refreshUsers() {
+            filteredUsers = [...users];
+            currentPage = 1;
+            renderUsers();
+            showNotification('Users refreshed');
+        }
+
+        function exportUsers() {
+            const data = JSON.stringify(filteredUsers, null, 2);
+            const blob = new Blob([data], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'users.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Users exported');
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderUsers();
+                updateStats(1, 1);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderUsers();
+                updateStats(1, 1);
+            }
+        }
+
+        function sortTable(column) {
+            filteredUsers.sort((a, b) => a[column].localeCompare(b[column]));
+            renderUsers();
+            showNotification(`Sorted by ${column}`);
+            updateStats(1, 1);
+        }
+
+        function runFullCRUDTest() {
+            showAddUserModal();
+            // Simulate form fill after modal
+            setTimeout(() => {
+                document.getElementById('new-name').value = 'Test User';
+                document.getElementById('new-email').value = 'test@example.com';
+                document.getElementById('add-user-form').dispatchEvent(new Event('submit'));
+            }, 100);
+            setTimeout(() => {
+                const testId = users[users.length - 1].id;
+                editUser(testId);
+                setTimeout(() => deleteUser(testId), 500);
+            }, 1000);
+            showNotification('Full CRUD test initiated');
+            updateStats(3, 3);
+        }
+
+        function testSearch() {
+            document.getElementById('searchUser').value = 'John';
+            filterUsers();
+            updateStats(1, 1);
+        }
+
+        function testFilters() {
+            document.getElementById('role-filter').value = 'Admin';
+            document.getElementById('status-filter').value = 'Active';
+            filterUsers();
+            updateStats(1, 1);
+        }
+
+        function testSorting() {
+            sortTable('name');
+        }
+
+        function testPagination() {
+            nextPage();
+        }
+
+        // Forms Module
+        function resetForm() {
+            document.getElementById('registration-form').reset();
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+            updateCharCount();
+            showNotification('Form reset');
+        }
+
+        document.getElementById('registration-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            let valid = true;
+            if (!document.getElementById('terms').checked) {
+                validateTerms();
+                valid = false;
+            }
+            if (valid) {
+                showNotification('Form submitted successfully');
+                updateStats(1, 1);
+            } else {
+                showNotification('Form invalid', 'error');
+                updateStats(1, 0);
+            }
+        });
+
+        function testFormValidation() {
+            document.getElementById('firstName').value = '';
+            validateField('firstName');
+            document.getElementById('regEmail').value = 'invalid';
+            validateEmail();
+            document.getElementById('terms').checked = false;
+            validateTerms();
+            showNotification('Validation errors triggered');
+            updateStats(3, 0);
+        }
+
+        function fillForm() {
+            document.getElementById('firstName').value = 'John';
+            document.getElementById('lastName').value = 'Doe';
+            document.getElementById('regEmail').value = 'john@example.com';
+            document.getElementById('phone').value = '1234567890';
+            document.getElementById('dob').value = '1990-01-01';
+            document.getElementById('country').value = 'United States';
+            document.querySelector('input[name="gender"][value="Male"]').checked = true;
+            document.getElementById('terms').checked = true;
+            document.getElementById('newsletter').checked = true;
+            document.getElementById('comments').value = 'Test comment up to 500 chars...';
+            updateCharCount();
+            validateField('firstName');
+            validateField('lastName');
+            validateEmail();
+            validateCountry();
+            showNotification('Form filled');
+            updateStats(1, 1);
+        }
+
+        function submitForm() {
+            document.getElementById('registration-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Dynamic Content
+        function loadDynamicContent() {
+            const area = document.getElementById('dynamic-area');
+            area.innerHTML = '<p>Loading...</p>';
+            setTimeout(() => {
+                area.innerHTML = '<p>Dynamic content loaded: <span id="dynamic-text">Hello World</span></p>';
+                setTimeout(() => {
+                    const text = document.getElementById('dynamic-text');
+                    if (text) {
+                        text.textContent = 'Updated after 2s!';
+                        text.classList.add('highlight');
+                        setTimeout(() => text.classList.remove('highlight'), 1000);
+                    }
+                }, 2000);
+            }, 1000);
+            showNotification('Dynamic content loading...');
+        }
+
+        function simulateAnimation() {
+            const area = document.getElementById('dynamic-area');
+            area.style.transition = 'transform 1s';
+            area.style.transform = 'scale(1.1)';
+            setTimeout(() => area.style.transform = 'scale(1)', 1000);
+        }
+
+        function testDynamicLoad() {
+            loadDynamicContent();
+            setTimeout(() => {
+                if (document.getElementById('dynamic-text')) {
+                    updateStats(1, 1);
+                    showNotification('Dynamic load test passed');
+                } else {
+                    updateStats(1, 0);
+                }
+            }, 3500);
+        }
+
+        function testWaits() {
+            showNotification('Simulating wait...');
+            setTimeout(() => {
+                showNotification('Wait test completed after 2s');
+                updateStats(1, 1);
+            }, 2000);
+        }
+
+        function testAnimation() {
+            simulateAnimation();
+            setTimeout(() => {
+                showNotification('Animation test passed');
+                updateStats(1, 1);
+            }, 1500);
+        }
+
+        // Data Tables
+        function sortDataTable(column) {
+            const tbody = document.getElementById('data-tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.sort((a, b) => {
+                const aVal = a.cells[column === 'name' ? 0 : 1].textContent;
+                const bVal = b.cells[column === 'name' ? 0 : 1].textContent;
+                return aVal.localeCompare(bVal);
+            });
+            rows.forEach(row => tbody.appendChild(row));
+            showNotification(`Data table sorted by ${column}`);
+            updateStats(1, 1);
+        }
+
+        function testTableSort() {
+            sortDataTable('name');
+        }
+
+        function testRowSelect() {
+            const firstRow = document.querySelector('#dataTable tbody tr');
+            firstRow.classList.add('highlight');
+            setTimeout(() => firstRow.classList.remove('highlight'), 1000);
+            showNotification('Row selected');
+            updateStats(1, 1);
+        }
+
+        function addTableRow() {
+            const tbody = document.getElementById('data-tbody');
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>New Row</td><td>New Value</td>`;
+            tbody.appendChild(row);
+            showNotification('Row added');
+            updateStats(1, 1);
+        }
+
+        // E-Commerce
+        function addToCart(product, price) {
+            cart.push({name: product, price});
+            cartTotal += price;
+            document.getElementById('cart').innerHTML = `Cart: ${cart.map(item => item.name).join(', ')} | Total: $${cartTotal}`;
+            document.getElementById('checkout-btn').disabled = false;
+            showNotification(`${product} added to cart`);
+            updateStats(1, 1);
+        }
+
+        function checkout() {
+            if (cart.length > 0) {
+                document.getElementById('checkout-btn').classList.add('loading');
+                setTimeout(() => {
+                    document.getElementById('checkout-btn').classList.remove('loading');
+                    showNotification(`Checkout complete! Total: $${cartTotal}`);
+                    cart = [];
+                    cartTotal = 0;
+                    document.getElementById('cart').textContent = 'Cart: Empty | Total: $0';
+                    document.getElementById('checkout-btn').disabled = true;
+                    updateStats(1, 1);
+                }, 1500);
+            } else {
+                showNotification('Cart is empty', 'error');
+                updateStats(1, 0);
+            }
+        }
+
+        function testAddToCart() {
+            addToCart('Product 1', 10);
+        }
+
+        function testCheckout() {
+            addToCart('Product 1', 10);
+            setTimeout(checkout, 500);
+        }
+
+        function clearCart() {
+            cart = [];
+            cartTotal = 0;
+            document.getElementById('cart').textContent = 'Cart: Empty | Total: $0';
+            document.getElementById('checkout-btn').disabled = true;
+            showNotification('Cart cleared');
+        }
+
+        // Analytics
+        function initAnalyticsChart() {
+            const ctx = document.getElementById('analytics-chart').getContext('2d');
+            analyticsChart = new Chart(ctx, {
+                type: currentChartType,
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+                    datasets: [{
+                        label: 'Test Runs',
+                        data: [10, 20, 15, 25],
+                        borderColor: '#FF69B4',
+                        backgroundColor: 'rgba(255, 105, 180, 0.2)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y} tests`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartData() {
+            const newData = [15, 30, 20, 35];
+            analyticsChart.data.datasets[0].data = newData;
+            analyticsChart.update('active');
+            showNotification('Chart data updated');
+            updateStats(1, 1);
+        }
+
+        function toggleChartType() {
+            currentChartType = currentChartType === 'line' ? 'bar' : 'line';
+            analyticsChart.destroy();
+            initAnalyticsChart();
+            showNotification(`Chart type: ${currentChartType}`);
+        }
+
+        function testChartData() {
+            updateChartData();
+        }
+
+        function testFilters() {
+            // Simulate filter
+            showNotification('Analytics filters applied');
+            updateStats(1, 1);
+        }
+
+        // E2E Flows
+        function runLoginFlow() {
+            navigateTo('login');
+            setTimeout(() => {
+                validLoginTest();
+                showNotification('Login flow completed');
+                updateStats(5, 5);
+            }, 500);
+        }
+
+        function runCRUDFlow() {
+            navigateTo('users-crud');
+            setTimeout(runFullCRUDTest, 500);
+        }
+
+        function runCheckoutFlow() {
+            navigateTo('e-commerce');
+            setTimeout(() => {
+                testAddToCart();
+                setTimeout(testCheckout, 500);
+            }, 500);
+        }
+
+        function runFullE2ETest() {
+            document.getElementById('flow-progress').style.display = 'block';
+            let step = 0;
+            const totalSteps = 4;
+            const flows = [runLoginFlow, runCRUDFlow, runCheckoutFlow, () => {
+                navigateTo('test-runner');
+                runAllTests();
+            }];
+            const interval = setInterval(() => {
+                flows[step]();
+                step++;
+                updateProgress(step, totalSteps, 'flow-progress-fill');
+                if (step >= totalSteps) {
+                    clearInterval(interval);
+                    document.getElementById('flow-progress').style.display = 'none';
+                    showNotification('Full E2E test completed');
+                    updateStats(20, 20);
+                }
+            }, 2000);
+        }
+
+        // Test Runner
+        function runAllTests() {
+            const output = document.getElementById('test-output');
+            const progress = document.getElementById('runner-progress');
+            output.innerHTML = 'Running all tests...<br>';
+            progress.style.display = 'block';
+            let testStep = 0;
+            const testNames = ['Login', 'CRUD', 'Forms', 'E-Commerce', 'Analytics'];
+            const interval = setInterval(() => {
+                const name = testNames[testStep];
+                output.innerHTML += `${name}: <span class="success">Pass</span><br>`;
+                testStep++;
+                updateProgress(testStep, testNames.length, 'runner-progress-fill');
+                if (testStep >= testNames.length) {
+                    clearInterval(interval);
+                    output.innerHTML += 'All tests complete.';
+                    progress.style.display = 'none';
+                    updateStats(10, 10);
+                    showNotification('All tests passed');
+                }
+            }, 800);
+        }
+
+        // Test Reports
+        function renderReports() {
+            const tbody = document.getElementById('reports-tbody');
+            // Simulate more reports
+            const reports = [
+                {date: '2025-10-07', status: 'pass', details: '5/5 passed'},
+                {date: '2025-10-06', status: 'fail', details: '3/5 passed'}
+            ];
+            tbody.innerHTML = reports.map((report, i) => `
+                <tr><td>${report.date}</td><td class="status ${report.status}">${report.status.toUpperCase()}</td><td>${report.details}</td><td><button onclick="viewReport(${i+1})">View</button></td></tr>
+            `).join('');
+        }
+
+        function viewReport(id) {
+            showNotification(`Viewing report ${id} details`);
+            // Simulate detailed view
+        }
+
+        // Settings Module
+        function updatePreview() {
+            const checks = ['emailNotif', 'smsNotif', 'pushNotif'].map(id => document.getElementById(id).checked ? id.replace('Notif', '') : null).filter(Boolean);
+            document.getElementById('notification-preview').textContent = `Preview: ${checks.length ? checks.join(', ') + ' notifications' : 'No notifications selected'}`;
+        }
+
+        function applyTheme() {
+            const theme = document.getElementById('themeSelect').value;
+            document.body.className = theme; // Add class for CSS theme switching
+            localStorage.setItem('theme', theme);
+            showNotification(`Theme set to ${theme}`);
+        }
+
+        // Load saved theme
+        if (localStorage.getItem('theme')) {
+            document.getElementById('themeSelect').value = localStorage.getItem('theme');
+            applyTheme();
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            console.log('Settings saved:', Object.fromEntries(formData)); // Simulate save
+            showNotification('Settings saved successfully');
+            updateStats(1, 1);
+        });
+
+        function cancelSettings() {
+            document.getElementById('settings-form').reset();
+            updatePreview();
+            showNotification('Changes cancelled');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset to default?')) {
+                document.getElementById('settings-form').reset();
+                updatePreview();
+                localStorage.removeItem('theme');
+                applyTheme();
+                showNotification('Reset to default');
+                updateStats(1, 1);
+            }
+        }
+
+        function fullSettingsTest() {
+            document.getElementById('emailNotif').checked = true;
+            document.getElementById('smsNotif').checked = true;
+            document.getElementById('themeSelect').value = 'dark';
+            updatePreview();
+            applyTheme();
+            document.getElementById('settings-form').dispatchEvent(new Event('submit'));
+        }
+
+        function testToggles() {
+            document.getElementById('emailNotif').click();
+            document.getElementById('publicProfile').click();
+            updatePreview();
+            updateStats(2, 2);
+        }
+
+        function testSave() {
+            document.getElementById('settings-form').dispatchEvent(new Event('submit'));
+        }
+
+        function testReset() {
+            resetSettings();
+        }
+
+        // Profile Module
+        function uploadAvatar(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('avatar').src = e.target.result;
+                    showNotification('Avatar updated');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function editProfile() {
+            document.getElementById('edit-profile-form').style.display = 'block';
+            document.getElementById('edit-profile-form').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function cancelEdit() {
+            document.getElementById('edit-profile-form').style.display = 'none';
+        }
+
+        function viewActivity() {
+            showNotification('Activity: 5 tests run today');
+        }
+
+        document.getElementById('edit-profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const role = document.getElementById('editRole').value;
+            const bio = document.getElementById('editBio').value;
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileEmail').textContent = email;
+            document.getElementById('profileRole').textContent = role;
+            document.getElementById('profileBio').textContent = bio;
+            cancelEdit();
+            showNotification('Profile updated');
+            updateStats(1, 1);
+        });
+
+        function fullProfileTest() {
+            editProfile();
+            document.getElementById('editName').value = 'Jane Doe';
+            document.getElementById('editEmail').value = 'jane@example.com';
+            setTimeout(() => document.getElementById('edit-profile-form').dispatchEvent(new Event('submit')), 500);
+        }
+
+        function testEditMode() {
+            editProfile();
+            updateStats(1, 1);
+        }
+
+        function testSaveProfile() {
+            if (document.getElementById('edit-profile-form').style.display === 'none') {
+                editProfile();
+            }
+            document.getElementById('edit-profile-form').dispatchEvent(new Event('submit'));
+        }
+
+        // Global utilities
+        function generateMockData() {
+            // Generate mock users
+            for (let i = 0; i < 3; i++) {
+                users.push({
+                    id: Date.now() + i,
+                    name: `Mock User ${i+1}`,
+                    email: `mock${i+1}@example.com`,
+                    role: 'User',
+                    status: 'Active'
+                });
+            }
+            filterUsers();
+            showNotification('Mock data generated');
+            updateStats(1, 1);
+        }
+    </script>
+</body>
+</html>
